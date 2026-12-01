@@ -5,6 +5,7 @@ import { AuthForm } from './AuthForm';
 const mockAuth = {
   signInWithPassword: jest.fn(),
   signUp: jest.fn(),
+  resetPassword: jest.fn(),
 };
 jest.mock('../../data/AuthProvider', () => ({ useAuth: () => mockAuth }));
 
@@ -15,6 +16,7 @@ const submit = () => screen.getByRole('button', { name: 'Đăng nhập' });
 beforeEach(() => {
   mockAuth.signInWithPassword.mockReset().mockResolvedValue(null);
   mockAuth.signUp.mockReset().mockResolvedValue(null);
+  mockAuth.resetPassword.mockReset().mockResolvedValue(null);
 });
 
 describe('AuthForm', () => {
@@ -66,5 +68,51 @@ describe('AuthForm', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
     expect(password().props.secureTextEntry).toBe(false);
     expect(screen.getByRole('button', { name: 'Ẩn mật khẩu' })).toBeTruthy();
+  });
+
+  describe('forgot password', () => {
+    const open = async () => {
+      await renderThemed(<AuthForm />);
+      await fireEvent.press(screen.getByRole('button', { name: 'Quên mật khẩu?' }));
+    };
+
+    it('is offered when signing in, not when creating an account', async () => {
+      await renderThemed(<AuthForm />);
+      expect(screen.getByRole('button', { name: 'Quên mật khẩu?' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('tab', { name: 'Tạo tài khoản' }));
+      expect(screen.queryByRole('button', { name: 'Quên mật khẩu?' })).toBeNull();
+    });
+
+    it('asks only for the email and needs a valid one', async () => {
+      await open();
+      expect(screen.queryByLabelText('Mật khẩu')).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Gửi email đặt lại mật khẩu' }));
+      expect(screen.getByText(/Nhập địa chỉ email hợp lệ/)).toBeTruthy();
+      expect(mockAuth.resetPassword).not.toHaveBeenCalled();
+    });
+
+    it('sends the reset email to the trimmed address and says what to do next', async () => {
+      await open();
+      await fireEvent.changeText(email(), '  ten@congty.vn ');
+      await fireEvent.press(screen.getByRole('button', { name: 'Gửi email đặt lại mật khẩu' }));
+      await waitFor(() => expect(mockAuth.resetPassword).toHaveBeenCalledWith('ten@congty.vn'));
+      await waitFor(() =>
+        expect(screen.getByText(/ten@congty\.vn có tài khoản, một email đặt lại/)).toBeTruthy(),
+      );
+    });
+
+    it('shows why it failed, for example too many emails', async () => {
+      mockAuth.resetPassword.mockResolvedValue('email rate limit exceeded');
+      await open();
+      await fireEvent.changeText(email(), 'ten@congty.vn');
+      await fireEvent.press(screen.getByRole('button', { name: 'Gửi email đặt lại mật khẩu' }));
+      await waitFor(() => expect(screen.getByText(/thử quá nhiều lần/)).toBeTruthy());
+    });
+
+    it('goes back to the sign-in form', async () => {
+      await open();
+      await fireEvent.press(screen.getByRole('button', { name: 'Quay lại đăng nhập' }));
+      expect(screen.getByLabelText('Mật khẩu')).toBeTruthy();
+    });
   });
 });

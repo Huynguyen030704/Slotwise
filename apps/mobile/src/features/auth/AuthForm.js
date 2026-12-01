@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { FormField } from '../../ui/FormField';
 import { useAuth } from '../../data/AuthProvider';
 import { useTheme } from '../../theme/ThemeProvider';
-import { radius, spacing } from '../../theme/tokens';
+import { MIN_TOUCH, radius, spacing } from '../../theme/tokens';
 import { MIN_PASSWORD, authErrorKey, isValidEmail } from './authErrors';
 
 /**
@@ -18,6 +18,7 @@ export function AuthForm() {
   const auth = useAuth();
 
   const [mode, setMode] = useState(/** @type {'in' | 'up'} */ ('in'));
+  const [forgot, setForgot] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [tried, setTried] = useState(false);
@@ -49,6 +50,70 @@ export function AuthForm() {
     if (err) setFormError(explain(err));
     else if (mode === 'up') setNotice(t('auth.checkEmail'));
   };
+
+  /** Ask for an email with the link that sets a new password. */
+  const sendReset = async () => {
+    setTried(true);
+    setFormError(null);
+    setNotice(null);
+    if (!isValidEmail(email)) return;
+    setBusy(true);
+    const err = await auth.resetPassword(email.trim());
+    setBusy(false);
+    if (err) setFormError(explain(err));
+    else setNotice(t('auth.resetSent', { email: email.trim() }));
+  };
+
+  const openForgot = () => {
+    setForgot(true);
+    setFormError(null);
+    setNotice(null);
+    setTried(false);
+  };
+  const closeForgot = () => {
+    setForgot(false);
+    setFormError(null);
+    setNotice(null);
+  };
+
+  if (forgot) {
+    return (
+      <View style={{ gap: spacing.lg }}>
+        <AppText weight="bodyBold" size={18}>
+          {t('auth.forgotTitle')}
+        </AppText>
+        <AppText tone="muted">{t('auth.forgotHint')}</AppText>
+        <FormField
+          label={t('auth.email')}
+          value={email}
+          onChange={setEmail}
+          error={emailError}
+          keyboardType="email-address"
+          autoComplete="email"
+          returnKeyType="send"
+          onSubmit={sendReset}
+          editable={!busy}
+        />
+        {formError ? (
+          <AppText
+            tone="danger"
+            size={14}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            {formError}
+          </AppText>
+        ) : null}
+        {notice ? (
+          <AppText tone="ok" size={14} accessibilityLiveRegion="polite">
+            {notice}
+          </AppText>
+        ) : null}
+        <Button title={t('auth.sendReset')} onPress={sendReset} loading={busy} />
+        <Button title={t('auth.backToSignIn')} variant="secondary" onPress={closeForgot} />
+      </View>
+    );
+  }
 
   return (
     <View style={{ gap: spacing.lg }}>
@@ -118,6 +183,19 @@ export function AuthForm() {
         onSubmit={submit}
         editable={!busy}
       />
+
+      {mode === 'in' ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={openForgot}
+          disabled={busy}
+          style={{ alignSelf: 'flex-start', minHeight: MIN_TOUCH, justifyContent: 'center' }}
+        >
+          <AppText tone="accent" weight="bodyMedium" size={14}>
+            {t('auth.forgot')}
+          </AppText>
+        </Pressable>
+      ) : null}
 
       {formError ? (
         <AppText tone="danger" size={14} accessibilityRole="alert" accessibilityLiveRegion="polite">

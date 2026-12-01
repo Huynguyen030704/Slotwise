@@ -40,6 +40,7 @@ App chỉ đăng nhập bằng email và mật khẩu (đã gỡ nút Google, xe
    - **Site URL**: địa chỉ web của app (`http://localhost:8081` khi đang phát triển). Liên kết trong email xác nhận dẫn về đây.
    - **Redirect URLs**: `http://localhost:8081` và `http://localhost:8081/**`, thêm địa chỉ web thật khi đã triển khai (xem `docs/trien-khai-web.md`). `slotwise://auth/callback` chỉ cần nếu sau này làm lại đăng nhập mạng xã hội.
 4. Email gửi mặc định của Supabase bị giới hạn vài thư mỗi giờ, đủ để thử. Trước khi mở cho người dùng, cấu hình SMTP riêng ở Authentication > SMTP Settings.
+5. **Quên mật khẩu** (ADR 0009): app gửi thư đặt lại mật khẩu có liên kết dẫn về `<địa chỉ web>/reset-password`. Địa chỉ này phải khớp **Redirect URLs**, nên với bản trên GitHub Pages cần có `https://huynguyen030704.github.io/Slotwise/**` (có dấu `/**` ở cuối). Thiếu thì Supabase đưa liên kết về Site URL và màn đặt mật khẩu mới không mở ra. Liên kết chỉ dùng được khi mở **trên cùng trình duyệt** nơi bấm "Quên mật khẩu?", và dùng một lần.
 
 ## 4. Trước khi mở cho người dùng
 

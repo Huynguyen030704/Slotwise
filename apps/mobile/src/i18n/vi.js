@@ -70,6 +70,20 @@ export default {
     doLastHint: 'Xếp vào cuối ngày',
   },
   rename: { title: 'Đổi tên', placeholder: 'Tên mới' },
+  reset: {
+    title: 'Đặt mật khẩu mới',
+    intro: 'Chọn mật khẩu mới cho tài khoản của bạn.',
+    newPassword: 'Mật khẩu mới',
+    again: 'Nhập lại mật khẩu mới',
+    mismatch: 'Hai mật khẩu chưa giống nhau.',
+    submit: 'Lưu mật khẩu mới',
+    saved: 'Đã đổi mật khẩu. Bạn đang đăng nhập.',
+    openApp: 'Vào ứng dụng',
+    expiredTitle: 'Liên kết không dùng được',
+    expiredBody:
+      'Liên kết đã hết hạn, đã được dùng rồi, hoặc bạn mở nó ở trình duyệt khác với nơi bạn bấm “Quên mật khẩu?”. Hãy yêu cầu một email mới rồi mở liên kết ngay trên cùng trình duyệt đó.',
+    backToSignIn: 'Về màn đăng nhập',
+  },
   search: { placeholder: 'Tìm việc hoặc nhóm…', clear: 'Xóa tìm kiếm' },
   hidden: {
     open: 'Nhóm đã ẩn ({{n}})',
@@ -140,6 +154,13 @@ export default {
     showPassword: 'Hiện mật khẩu',
     hidePassword: 'Ẩn mật khẩu',
     checkEmail: 'Đã gửi email xác nhận. Mở email và bấm vào liên kết để hoàn tất.',
+    forgot: 'Quên mật khẩu?',
+    forgotTitle: 'Đặt lại mật khẩu',
+    forgotHint: 'Nhập email của tài khoản. Chúng tôi gửi một liên kết để bạn đặt mật khẩu mới.',
+    sendReset: 'Gửi email đặt lại mật khẩu',
+    backToSignIn: 'Quay lại đăng nhập',
+    resetSent:
+      'Nếu {{email}} có tài khoản, một email đặt lại mật khẩu đã được gửi. Mở email trên cùng trình duyệt này và bấm vào liên kết. Kiểm tra cả thư rác.',
     errors: {
       emailInvalid: 'Nhập địa chỉ email hợp lệ, ví dụ ten@congty.vn.',
       passwordShort: 'Mật khẩu cần ít nhất {{n}} ký tự.',
@@ -149,6 +170,8 @@ export default {
       rateLimited: 'Bạn thử quá nhiều lần. Đợi một lát rồi thử lại.',
       network: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
       weakPassword: 'Mật khẩu quá yếu. Dùng mật khẩu dài hơn.',
+      samePassword: 'Mật khẩu mới phải khác mật khẩu cũ.',
+      expiredLink: 'Liên kết đã hết hạn hoặc đã dùng rồi. Gửi lại email đặt lại mật khẩu.',
       generic: 'Chưa đăng nhập được. Thử lại sau ít phút.',
     },
   },
