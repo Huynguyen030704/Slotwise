@@ -7,6 +7,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${++mockCounter}` }));
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
+  useLocalSearchParams: () => ({}),
   Redirect: () => null,
 }));
 

@@ -10,6 +10,9 @@ describe('authErrorKey', () => {
     ['TypeError: Network request failed', 'network'],
     ['Failed to fetch', 'network'],
     ['Password should be at least 6 characters', 'weakPassword'],
+    ['New password should be different from the old password.', 'samePassword'],
+    ['Auth session missing!', 'expiredLink'],
+    ['Email link is invalid or has expired', 'expiredLink'],
     ['something unexpected', 'generic'],
   ])('maps "%s" to %s', (message, key) => {
     expect(authErrorKey(message)).toBe(key);

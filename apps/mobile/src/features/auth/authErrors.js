@@ -13,6 +13,9 @@ export function authErrorKey(message) {
   if (/rate limit|too many|over_email_send_rate_limit|security purposes/.test(m))
     return 'rateLimited';
   if (/network|fetch|timeout|offline/.test(m)) return 'network';
+  if (/different from the old password|same_password/.test(m)) return 'samePassword';
+  if (/session missing|session_not_found|jwt expired|invalid.*token|expired/.test(m))
+    return 'expiredLink';
   if (/weak|at least \d+ characters|password should/.test(m)) return 'weakPassword';
   return 'generic';
 }

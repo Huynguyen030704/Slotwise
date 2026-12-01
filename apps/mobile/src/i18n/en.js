@@ -70,6 +70,20 @@ export default {
     doLastHint: 'Schedule at the end of the day',
   },
   rename: { title: 'Rename', placeholder: 'New name' },
+  reset: {
+    title: 'Set a new password',
+    intro: 'Choose a new password for your account.',
+    newPassword: 'New password',
+    again: 'New password again',
+    mismatch: 'The two passwords do not match.',
+    submit: 'Save new password',
+    saved: 'Password changed. You are signed in.',
+    openApp: 'Open the app',
+    expiredTitle: 'This link cannot be used',
+    expiredBody:
+      'The link has expired, was already used, or you opened it in a different browser than the one where you tapped “Forgot your password?”. Ask for a new email and open the link in that same browser.',
+    backToSignIn: 'Back to sign in',
+  },
   search: { placeholder: 'Search tasks or groups…', clear: 'Clear search' },
   hidden: {
     open: 'Hidden groups ({{n}})',
@@ -140,6 +154,13 @@ export default {
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     checkEmail: 'We sent a confirmation email. Open it and tap the link to finish.',
+    forgot: 'Forgot your password?',
+    forgotTitle: 'Reset your password',
+    forgotHint: 'Enter the email of your account. We send a link to set a new password.',
+    sendReset: 'Send reset email',
+    backToSignIn: 'Back to sign in',
+    resetSent:
+      'If {{email}} has an account, a reset email was sent. Open it in this same browser and tap the link. Check your spam folder too.',
     errors: {
       emailInvalid: 'Enter a valid email address, for example name@company.com.',
       passwordShort: 'Password needs at least {{n}} characters.',
@@ -150,6 +171,8 @@ export default {
       rateLimited: 'Too many attempts. Wait a moment and try again.',
       network: 'Could not reach the server. Check your connection and try again.',
       weakPassword: 'That password is too weak. Use a longer one.',
+      samePassword: 'The new password must be different from the old one.',
+      expiredLink: 'The link has expired or was already used. Send the reset email again.',
       generic: 'Could not sign you in. Try again in a few minutes.',
     },
   },

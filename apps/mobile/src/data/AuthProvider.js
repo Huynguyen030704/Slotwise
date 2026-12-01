@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
+import { appLink } from '../lib/appLink';
 import { supabase } from './supabase';
 
 /**
@@ -9,6 +10,9 @@ import { supabase } from './supabase';
  * @property {import('@supabase/supabase-js').Session | null} session
  * @property {(email: string, password: string) => Promise<string | null>} signInWithPassword
  * @property {(email: string, password: string) => Promise<string | null>} signUp
+ * @property {(email: string) => Promise<string | null>} resetPassword emails a link that opens the reset-password screen
+ * @property {(code: string) => Promise<string | null>} exchangeRecoveryCode phones: turn the code of that link into a session
+ * @property {(password: string) => Promise<string | null>} updatePassword set a new password for the signed-in person
  * @property {() => Promise<void>} signOut
  * @property {() => Promise<string | null>} deleteAccount
  */
@@ -51,10 +55,42 @@ export function AuthProvider({ children }) {
     /** @param {string} email @param {string} password */
     async (email, password) => {
       if (!supabase) return 'not-configured';
-      // The confirmation link brings the person back to the web app; on phones it opens the Site URL.
-      const options =
-        Platform.OS === 'web' ? { emailRedirectTo: window.location.origin } : undefined;
+      // The confirmation link brings the person back to the web app (with its sub-path); on phones it
+      // opens the Site URL.
+      const options = Platform.OS === 'web' ? { emailRedirectTo: appLink() } : undefined;
       const { error } = await supabase.auth.signUp({ email, password, options });
+      return error ? error.message : null;
+    },
+    [],
+  );
+
+  const resetPassword = useCallback(
+    /** @param {string} email */
+    async (email) => {
+      if (!supabase) return 'not-configured';
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: appLink('reset-password'),
+      });
+      return error ? error.message : null;
+    },
+    [],
+  );
+
+  const exchangeRecoveryCode = useCallback(
+    /** @param {string} code */
+    async (code) => {
+      if (!supabase) return 'not-configured';
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      return error ? error.message : null;
+    },
+    [],
+  );
+
+  const updatePassword = useCallback(
+    /** @param {string} password */
+    async (password) => {
+      if (!supabase) return 'not-configured';
+      const { error } = await supabase.auth.updateUser({ password });
       return error ? error.message : null;
     },
     [],
@@ -79,10 +115,23 @@ export function AuthProvider({ children }) {
       session,
       signInWithPassword,
       signUp,
+      resetPassword,
+      exchangeRecoveryCode,
+      updatePassword,
       signOut,
       deleteAccount,
     }),
-    [loading, session, signInWithPassword, signUp, signOut, deleteAccount],
+    [
+      loading,
+      session,
+      signInWithPassword,
+      signUp,
+      resetPassword,
+      exchangeRecoveryCode,
+      updatePassword,
+      signOut,
+      deleteAccount,
+    ],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
