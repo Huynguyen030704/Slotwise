@@ -8,6 +8,7 @@ if (typeof window === 'undefined') {
   self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
+    const retry = request.clone();
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -21,7 +22,9 @@ if (typeof window === 'undefined') {
             headers,
           });
         })
-        .catch((e) => console.error(e)),
+        // A failed fetch must not leave respondWith() with undefined (that breaks the whole page).
+        // Retry once, then let the browser show its normal network error.
+        .catch(() => fetch(retry)),
     );
   });
 } else if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
